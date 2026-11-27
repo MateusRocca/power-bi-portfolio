@@ -1,0 +1,48 @@
+table _Campos_Tipo_Margem
+	lineageTag: 2f327843-ae22-430c-9079-66f5d986e2ef
+
+	column _Campos_Tipo_Margem
+		lineageTag: 01375ca1-de12-4f34-afdf-b3ab16568266
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: '_Campos_Tipo_Margem Pedido'
+
+		relatedColumnDetails
+			groupByColumn: '_Campos_Tipo_Margem Campos'
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Campos_Tipo_Margem Campos'
+		isHidden
+		lineageTag: 0eee7486-f01a-42ef-bf39-f3516a46d5f3
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: '_Campos_Tipo_Margem Pedido'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column '_Campos_Tipo_Margem Pedido'
+		isHidden
+		formatString: 0
+		lineageTag: bbe2efaa-8544-4c61-9642-77e63baea379
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Campos_Tipo_Margem = calculated
+		mode: import
+		source =
+				{
+				    ("%", NAMEOF('Medidas'[% Margem Bruta]), 0),
+				    ("R$", NAMEOF('Medidas'[Margem Bruta]), 1)
+				}
+
+	annotation PBI_Id = 6b530bcffa3f44289b1decf41b2d2b75
+

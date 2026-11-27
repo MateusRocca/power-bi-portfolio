@@ -1,0 +1,104 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "7d5da1d5c2c977d325d6",
+  "position": {
+    "x": 713.5116836710705,
+    "y": 701.956838591377,
+    "z": 2000,
+    "height": 80,
+    "width": 275,
+    "tabOrder": 26000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "% Margem Segurança"
+                    }
+                  },
+                  "Property": "% Margem Segurança"
+                }
+              },
+              "queryRef": "% Margem Segurança.% Margem Segurança",
+              "nativeQueryRef": "% Margem Segurança1",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "numericStart": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.39999999999999997D"
+                }
+              }
+            },
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Single'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "%",
+                    "Entity": "% Margem Segurança",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "Comparison": {
+                        "ComparisonKind": 0,
+                        "Left": {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "%"
+                              }
+                            },
+                            "Property": "% Margem Segurança"
+                          }
+                        },
+                        "Right": {
+                          "Literal": {
+                            "Value": "0.39999999999999997D"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "94cb9696ec9ad37bea70"
+}

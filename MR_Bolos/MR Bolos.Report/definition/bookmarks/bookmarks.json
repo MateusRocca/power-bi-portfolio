@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "d63ba8d2008352b58adc"
+    },
+    {
+      "name": "177cae2a8406299c9905",
+      "displayName": "P1_FiltroMargemBaixa",
+      "children": [
+        "e5a507c0acdce140937b"
+      ]
+    },
+    {
+      "name": "4737392fcd5a4ade099e"
+    },
+    {
+      "name": "f355dc72eca4b2d9cfc0"
+    },
+    {
+      "name": "86ac20869ae38a7f42df"
+    }
+  ]
+}

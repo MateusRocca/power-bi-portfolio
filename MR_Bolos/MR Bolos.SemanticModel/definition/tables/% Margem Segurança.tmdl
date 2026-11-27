@@ -1,0 +1,27 @@
+table '% Margem Segurança'
+	lineageTag: 502e363b-830f-4f3d-af7a-62ec9f8928dd
+
+	measure 'Valor % Margem Segurança' = SELECTEDVALUE('% Margem Segurança'[% Margem Segurança], 4)
+		lineageTag: 9407f78f-5b34-43f8-9131-6d24ba98c53f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '% Margem Segurança'
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1b77c493-6a45-4840-9dbe-69bfd82d45f4
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition '% Margem Segurança' = calculated
+		mode: import
+		source = GENERATESERIES(0, 1, 0.05)
+
+	annotation PBI_Id = a10375822cbe4b87af77310280d58a04
+

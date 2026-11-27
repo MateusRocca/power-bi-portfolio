@@ -1,0 +1,20 @@
+relationship 09c44ecf-c9e4-6d65-d30f-36283090094f
+	fromColumn: fAtendimento.Data
+	toColumn: dCalendario.Data
+
+relationship 3fe69418-4db5-2dd6-0987-b725134e583d
+	fromColumn: fAtendimento.'ID Convênio'
+	toColumn: dConvenio.'ID Convênio'
+
+relationship efe57d77-bb64-ff58-1499-7486ec68fbb0
+	fromColumn: fAtendimento.'ID Recepcionista'
+	toColumn: dRecepcionista.'ID Recepcionista'
+
+relationship ffd1e5e2-b243-bc7b-591d-404dedfeaa88
+	fromColumn: fAtendimento.'ID Procedimento'
+	toColumn: dProcedimento.'ID Procedimento'
+
+relationship AutoDetected_357b1f2b-cf55-4d10-9ebc-4cb22b39644c
+	fromColumn: fAtendimento.'ID Paciente'
+	toColumn: dPaciente.'ID Paciente'
+

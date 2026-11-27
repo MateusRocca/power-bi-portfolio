@@ -1,0 +1,42 @@
+table Metas
+	lineageTag: 75b97975-351b-4a43-af83-f54af0654dee
+
+	column MetaFaturamento
+		dataType: double
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 6d278a24-a7e1-4391-810c-c0e428cdd016
+		summarizeBy: sum
+		sourceColumn: MetaFaturamento
+
+		annotation SummarizationSetBy = Automatic
+
+	column MetaAtendimentos
+		dataType: int64
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: e957f0e0-b8d2-45ec-99a9-eb13b52a65f9
+		summarizeBy: sum
+		sourceColumn: MetaAtendimentos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [
+				            MetaFaturamento = number,
+				            MetaAtendimentos = number
+				        ],
+				        {
+				            {500000, 3000}
+				        }
+				    ),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"MetaAtendimentos", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

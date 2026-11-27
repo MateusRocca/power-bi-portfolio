@@ -1,0 +1,118 @@
+table dCalendario
+	lineageTag: a90a520c-a6c9-4f0c-afa3-af40e29ec2c0
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6e60c873-9a8b-4130-80c4-22ea1fbda12f
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 30625f19-b878-41b0-b3fa-b61996a4ec49
+		summarizeBy: none
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: ed4b848d-f8ef-4bb0-822c-f319c71c22ec
+		summarizeBy: none
+		sourceColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês'
+		dataType: string
+		lineageTag: 7e7ab626-e9bb-4f1d-8e25-40a998b635cd
+		summarizeBy: none
+		sourceColumn: Nome do Mês
+		sortByColumn: Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 143a9890-cded-4f84-b772-81ff0f5fd176
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia da Semana'
+		dataType: int64
+		formatString: 0
+		lineageTag: e0be2b3f-acd6-47b9-9960-c66f1914b647
+		summarizeBy: none
+		sourceColumn: Dia da Semana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Dia'
+		dataType: string
+		lineageTag: 765c73f6-e79c-4a2e-8d61-be09b05ee521
+		summarizeBy: none
+		sourceColumn: Nome do Dia
+		sortByColumn: 'Dia da Semana'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês e Ano'
+		dataType: string
+		lineageTag: 591ae5ca-ede2-416d-8504-b5bec3bc2d24
+		summarizeBy: none
+		sourceColumn: Mês e Ano
+		sortByColumn: 'Ano e Mês'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano e Mês'
+		dataType: int64
+		formatString: 0
+		lineageTag: 76c4d5f3-1228-4bae-83fd-c769ff1f472b
+		summarizeBy: none
+		sourceColumn: Ano e Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = m
+		mode: import
+		source =
+				let
+				    DataMin = List.Min(fAtendimento[Data]),
+				    DataMax = List.Max(fAtendimento[Data]),
+				    DataInicial = Date.StartOfYear(DataMin),
+				    DataFinal = Date.EndOfYear(DataMax),
+				    Duracao = Duration.Days(DataFinal - DataInicial) + 1,
+				
+				    Fonte = List.Dates(DataInicial, Duracao, #duration(1, 0, 0, 0)),
+				    #"Convertido para Tabela" = Table.FromList(Fonte, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Convertido para Tabela",{{"Column1", "Data"}}),
+				    #"Ano Inserido" = Table.AddColumn(#"Colunas Renomeadas", "Ano", each Date.Year([Data]), Int64.Type),
+				    #"Mês Inserido" = Table.AddColumn(#"Ano Inserido", "Mês", each Date.Month([Data]), Int64.Type),
+				    #"Nome do Mês Inserido" = Table.AddColumn(#"Mês Inserido", "Nome do Mês", each Date.MonthName([Data]), type text),
+				    #"Trimestre Inserido" = Table.AddColumn(#"Nome do Mês Inserido", "Trimestre", each Date.QuarterOfYear([Data]), Int64.Type),
+				    #"Dia da Semana Inserido" = Table.AddColumn(#"Trimestre Inserido", "Dia da Semana", each Date.DayOfWeek([Data]), Int64.Type),
+				    #"Nome do Dia Inserido" = Table.AddColumn(#"Dia da Semana Inserido", "Nome do Dia", each Date.DayOfWeekName([Data]), type text),
+				    #"Colocar Cada Palavra Em Maiúscula" = Table.TransformColumns(#"Nome do Dia Inserido",{{"Nome do Mês", Text.Proper, type text}, {"Nome do Dia", Text.Proper, type text}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colocar Cada Palavra Em Maiúscula", "Mês e Ano", each Date.ToText([Data], "MMM/yyyy", "pt-BR")),
+				    #"Personalização Adicionada1" = Table.AddColumn(#"Personalização Adicionada", "Ano e Mês", each Date.Year([Data]) * 100 + Date.Month([Data])),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Personalização Adicionada1",{{"Data", type date}, {"Ano e Mês", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

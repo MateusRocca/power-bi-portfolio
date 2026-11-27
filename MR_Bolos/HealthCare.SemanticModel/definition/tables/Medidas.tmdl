@@ -1,0 +1,223 @@
+table Medidas
+	lineageTag: 2c1698fd-4b37-4d15-a34e-69e0b0a480ba
+
+	measure 'Quantidade registros' = DISTINCTCOUNT(fAtendimento[ID Atendimento])
+		formatString: 0
+		lineageTag: 1b41f1c9-e441-4b51-beef-d2f9a6c03df2
+
+	measure 'Valor total' = SUM(fAtendimento[Qtde Total Item])
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: 02e28f56-b49c-4eb7-b9b0-9a805fa1174b
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	/// Nome do mês com mais atendimentos distintos no contexto de filtro atual (ex.: ano selecionado).
+	measure 'Mês Top Atendimentos' =
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Mês] ),
+			        "@Atend", CALCULATE ( DISTINCTCOUNT ( fAtendimento[ID Atendimento] ) )
+			    )
+			VAR Maximo = MAXX ( Tab, [@Atend] )
+			VAR MesTop =
+			    MINX ( FILTER ( Tab, [@Atend] = Maximo ), dCalendario[Mês] )
+			RETURN
+			    IF ( NOT ISBLANK ( Maximo ), LOOKUPVALUE ( dCalendario[Nome do Mês], dCalendario[Mês], MesTop ) )
+		lineageTag: ac91f338-19bd-4b6c-a9ae-f9d05ccf4f5a
+
+	/// Nome do mês com maior faturamento ([Valor total]) no contexto de filtro atual (ex.: ano selecionado).
+	measure 'Mês Top Faturamento' =
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Mês] ),
+			        "@Fat", CALCULATE ( [Valor total] )
+			    )
+			VAR Maximo = MAXX ( Tab, [@Fat] )
+			VAR MesTop =
+			    MINX ( FILTER ( Tab, [@Fat] = Maximo ), dCalendario[Mês] )
+			RETURN
+			    IF ( NOT ISBLANK ( Maximo ), LOOKUPVALUE ( dCalendario[Nome do Mês], dCalendario[Mês], MesTop ) )
+		lineageTag: 9e673053-8f85-4502-bb27-426d729b707c
+
+	/// Dia da semana com mais atendimentos distintos no contexto de filtro atual.
+	measure 'Dia Top Atendimentos' =
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Dia da Semana] ),
+			        "@Atend", CALCULATE ( DISTINCTCOUNT ( fAtendimento[ID Atendimento] ) )
+			    )
+			VAR Maximo = MAXX ( Tab, [@Atend] )
+			VAR DiaTop =
+			    MINX ( FILTER ( Tab, [@Atend] = Maximo ), dCalendario[Dia da Semana] )
+			RETURN
+			    IF ( NOT ISBLANK ( Maximo ), LOOKUPVALUE ( dCalendario[Nome do Dia], dCalendario[Dia da Semana], DiaTop ) )
+		lineageTag: 2bfdf07c-e693-4386-9b82-a865c20e1102
+
+	/// Parte do dia (Madrugada 00-05h, Manhã 06-11h, Tarde 12-17h, Noite 18-23h) com mais atendimentos distintos no contexto de filtro atual.
+	measure 'Horário Top Atendimentos' =
+			VAR Partes =
+			    DATATABLE (
+			        "Parte", STRING,
+			        "Ini", INTEGER,
+			        "Fim", INTEGER,
+			        {
+			            { "Madrugada", 0, 5 },
+			            { "Manhã", 6, 11 },
+			            { "Tarde", 12, 17 },
+			            { "Noite", 18, 23 }
+			        }
+			    )
+			VAR Tab =
+			    ADDCOLUMNS (
+			        Partes,
+			        "@Atend",
+			            VAR i = [Ini]
+			            VAR f = [Fim]
+			            RETURN
+			                CALCULATE (
+			                    DISTINCTCOUNT ( fAtendimento[ID Atendimento] ),
+			                    KEEPFILTERS (
+			                        FILTER (
+			                            VALUES ( fAtendimento[Hora] ),
+			                            VALUE ( LEFT ( fAtendimento[Hora], 2 ) ) >= i
+			                                && VALUE ( LEFT ( fAtendimento[Hora], 2 ) ) <= f
+			                        )
+			                    )
+			                )
+			    )
+			VAR Maximo = MAXX ( Tab, [@Atend] )
+			VAR ParteTop =
+			    MINX ( FILTER ( Tab, [@Atend] = Maximo ), [Ini] )
+			RETURN
+			    IF ( NOT ISBLANK ( Maximo ), MAXX ( FILTER ( Tab, [Ini] = ParteTop ), [Parte] ) )
+		lineageTag: d60abaf5-931b-48fa-a981-2e53d62bf64b
+
+	measure 'Ticket médio' = DIVIDE([Valor total], [Quantidade registros], 0)
+		formatString: "R$"\ #,0.00;-"R$"\ #,0.00;"R$"\ #,0.00
+		lineageTag: f2294a75-257b-48fd-aecf-bac2102924cf
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	/// Média de procedimentos (linhas de item) por atendimento distinto no contexto de filtro atual.
+	measure 'Média Procedimentos por Atendimento' = DIVIDE ( COUNTROWS ( fAtendimento ), DISTINCTCOUNT ( fAtendimento[ID Atendimento] ) )
+		formatString: 0.0
+		lineageTag: a198cf49-b729-4b2b-af62-0e4e739c8cfb
+
+	/// Dia da semana com menos atendimentos distintos (entre os dias com movimento) no contexto de filtro atual.
+	measure 'Dia Pior Atendimentos' =
+			
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Dia da Semana] ),
+			        "@Atend",
+			            CALCULATE (
+			                DISTINCTCOUNT ( fAtendimento[ID Atendimento] )
+			            )
+			    )
+			
+			VAR TabComAtendimentos =
+			    FILTER ( Tab, [@Atend] > 0 )
+			
+			VAR Minimo =
+			    MINX ( TabComAtendimentos, [@Atend] )
+			
+			VAR DiaPior =
+			    MINX (
+			        FILTER ( TabComAtendimentos, [@Atend] = Minimo ),
+			        dCalendario[Dia da Semana]
+			    )
+			
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Minimo ),
+			        LOOKUPVALUE (
+			            dCalendario[Nome do Dia],
+			            dCalendario[Dia da Semana], DiaPior
+			        )
+			    )
+		lineageTag: 978f47a4-95e9-46ec-aedc-fb0fa82e2c90
+
+	/// Parte do dia (Madrugada 00-05h, Manhã 06-11h, Tarde 12-17h, Noite 18-23h) com menos atendimentos distintos (entre as partes com movimento) no contexto de filtro atual.
+	measure 'Horário Pior Atendimentos' =
+			VAR Partes =
+			    DATATABLE (
+			        "Parte", STRING,
+			        "Ini", INTEGER,
+			        "Fim", INTEGER,
+			        {
+			            { "Madrugada", 0, 5 },
+			            { "Manhã", 6, 11 },
+			            { "Tarde", 12, 17 },
+			            { "Noite", 18, 23 }
+			        }
+			    )
+			VAR Tab =
+			    ADDCOLUMNS (
+			        Partes,
+			        "@Atend",
+			            VAR i = [Ini]
+			            VAR f = [Fim]
+			            RETURN
+			                CALCULATE (
+			                    DISTINCTCOUNT ( fAtendimento[ID Atendimento] ),
+			                    KEEPFILTERS (
+			                        FILTER (
+			                            VALUES ( fAtendimento[Hora] ),
+			                            VALUE ( LEFT ( fAtendimento[Hora], 2 ) ) >= i
+			                                && VALUE ( LEFT ( fAtendimento[Hora], 2 ) ) <= f
+			                        )
+			                    )
+			                )
+			    )
+			VAR Minimo = MINX ( Tab, [@Atend] )
+			VAR ParteIni =
+			    MINX ( FILTER ( Tab, [@Atend] = Minimo ), [Ini] )
+			RETURN
+			    IF ( NOT ISBLANK ( Minimo ), MAXX ( FILTER ( Tab, [Ini] = ParteIni ), [Parte] ) )
+		lineageTag: ddc6c70f-2bf7-4900-a476-20ff8c30c07d
+
+	/// Nome do mês com menos atendimentos distintos (entre os meses com movimento) no contexto de filtro atual.
+	measure 'Mês Pior Atendimentos' =
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Mês] ),
+			        "@Atend", CALCULATE ( DISTINCTCOUNT ( fAtendimento[ID Atendimento] ) )
+			    )
+			VAR Minimo = MINX ( Tab, [@Atend] )
+			VAR MesPior =
+			    MINX ( FILTER ( Tab, [@Atend] = Minimo ), dCalendario[Mês] )
+			RETURN
+			    IF ( NOT ISBLANK ( Minimo ), LOOKUPVALUE ( dCalendario[Nome do Mês], dCalendario[Mês], MesPior ) )
+		lineageTag: c2f5a84f-bedd-4609-be1b-9e2319635adf
+
+	/// Nome do mês com menor faturamento ([Valor total]), entre os meses com movimento, no contexto de filtro atual.
+	measure 'Mês Pior Faturamento' =
+			VAR Tab =
+			    ADDCOLUMNS (
+			        VALUES ( dCalendario[Mês] ),
+			        "@Fat", CALCULATE ( [Valor total] )
+			    )
+			VAR Minimo = MINX ( Tab, [@Fat] )
+			VAR MesPior =
+			    MINX ( FILTER ( Tab, [@Fat] = Minimo ), dCalendario[Mês] )
+			RETURN
+			    IF ( NOT ISBLANK ( Minimo ), LOOKUPVALUE ( dCalendario[Nome do Mês], dCalendario[Mês], MesPior ) )
+		lineageTag: b06162e2-1054-48b1-a7a8-e36d9c5a720c
+
+	column Column
+		formatString: 0
+		lineageTag: d39441fb-78a8-4762-ba9c-cc248510022b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 888cc4f43c7c45e9a8bc8611c97e6c77
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

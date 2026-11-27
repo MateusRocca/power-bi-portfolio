@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "81128490062e20812cc8",
+  "position": {
+    "x": 267.22264411460134,
+    "y": 69.191577493959272,
+    "z": 0,
+    "height": 217.11839834311357,
+    "width": 1653.4401104590956,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Mês Top Atendimentos"
+                }
+              },
+              "queryRef": "Medidas.Mês Top Atendimentos",
+              "nativeQueryRef": "Mês Top Atendimentos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Mês Pior Atendimentos"
+                }
+              },
+              "queryRef": "Medidas.Mês Pior Atendimentos",
+              "nativeQueryRef": "Mês Pior Atendimentos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Dia Top Atendimentos"
+                }
+              },
+              "queryRef": "Medidas.Dia Top Atendimentos",
+              "nativeQueryRef": "Dia Top Atendimentos"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Dia Pior Atendimentos"
+                }
+              },
+              "queryRef": "Medidas.Dia Pior Atendimentos",
+              "nativeQueryRef": "Dia Pior Atendimentos"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

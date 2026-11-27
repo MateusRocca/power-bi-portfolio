@@ -1,0 +1,28 @@
+table dPaciente
+	lineageTag: 9bc8e544-15ea-4662-8d15-6b5dbce82008
+
+	column 'ID Paciente'
+		dataType: string
+		lineageTag: 76d89a9b-06fe-4f85-972d-7cb89978d824
+		summarizeBy: none
+		sourceColumn: ID Paciente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dPaciente = m
+		mode: import
+		source =
+				let
+				    Fonte = BaseDados,
+				    #"D:\Documentos\Trilha Dados + Nuvem\PowerBi\Xperium\Desafio HealthCare\BaseDados\_f_atendimento csv" = Fonte{[#"Folder Path"="D:\Documentos\Trilha Dados + Nuvem\PowerBi\Xperium\Desafio HealthCare\BaseDados\",Name="f_atendimento.csv"]}[Content],
+				    #"CSV Importado" = Csv.Document(#"D:\Documentos\Trilha Dados + Nuvem\PowerBi\Xperium\Desafio HealthCare\BaseDados\_f_atendimento csv",[Delimiter=",", Columns=8, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"CSV Importado",{"Column3"}),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Outras Colunas Removidas", [PromoteAllScalars=true]),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Cabeçalhos Promovidos")
+				in
+				    #"Duplicatas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

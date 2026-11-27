@@ -1,0 +1,11 @@
+expression BaseDados =
+		let
+		  Origem = Folder.Files("D:\Documentos\Trilha Dados + Nuvem\PowerBi\Xperium\Desafio HealthCare\BaseDados")
+		in
+		  Origem
+	lineageTag: e4067396-788c-49c7-b37d-37642ade7208
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
